@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Your Search History</h2>
+<ul>
+    {% for s in history %}
+        <li>{{ s.role }} - {{ s.location }} ({{ s.keywords }})</li>
+    {% endfor %}
+</ul>
+{% endblock %}

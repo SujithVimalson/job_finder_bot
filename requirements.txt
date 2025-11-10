@@ -1,0 +1,12 @@
+requests
+beautifulsoup4
+pandas
+schedule
+lxml
+Flask
+Flask-Mail
+Flask-SQLAlchemy
+APScheduler
+requests
+beautifulsoup4
+gunicorn

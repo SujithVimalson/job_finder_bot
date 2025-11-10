@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+    {% if current_user %}
+        <h2>Welcome, {{ current_user.email }} 👋</h2>
+        <a href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+        <h2>Welcome to Job Finder Bot!</h2>
+        <p><a href="{{ url_for('login') }}">Login</a> or 
+           <a href="{{ url_for('register') }}">Register</a> to get started.</p>
+    {% endif %}
+
+    <hr>
+
+    {% if current_user %}
+    <h3>Quick Job Search</h3>
+    <form action="{{ url_for('dashboard') }}" method="POST" class="search-form">
+        <input type="hidden" name="action" value="search">
+        <input type="text" name="role" placeholder="Job Role" required>
+        <input type="text" name="location" placeholder="Location" required>
+        <input type="text" name="keywords" placeholder="Keywords (comma separated)">
+        <button type="submit">Search Jobs</button>
+    </form>
+
+    <hr>
+
+    <h3>Your Recent Searches</h3>
+    {% if history and history|length > 0 %}
+        <ul class="history-list">
+            {% for s in history %}
+                <li>
+                    <b>{{ s.role }}</b> in {{ s.location }} — {{ s.keywords }}
+                    <small>({{ s.searched_at.strftime('%Y-%m-%d %H:%M') }})</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No past searches yet.</p>
+    {% endif %}
+    {% endif %}
+</div>
+
+{% endblock %}

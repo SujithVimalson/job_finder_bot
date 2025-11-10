@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Search Results for "{{ role }}" in "{{ location }}"</h2>
+
+{% if jobs %}
+<table class="job-table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Location</th>
+            <th>Source</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td><a href="{{ job.Link }}" target="_blank">{{ job.Title }}</a></td>
+            <td>{{ job.Company }}</td>
+            <td>{{ job.Location }}</td>
+            <td>{{ job.Source }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No jobs found. Try again later!</p>
+{% endif %}
+
+<a href="{{ url_for('home') }}" class="back-btn">← Back to Home</a>
+{% endblock %}

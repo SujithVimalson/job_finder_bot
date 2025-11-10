@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  :root {
+    --bg-color: #f8f9fa;
+    --text-color: #222;
+    --card-bg: #fff;
+    --card-border: #ddd;
+    --btn-bg: #007bff;
+    --btn-hover: #0056b3;
+    --apply-bg: #28a745;
+    --apply-hover: #218838;
+  }
+
+  body.dark-mode {
+    --bg-color: #121212;
+    --text-color: #f5f5f5;
+    --card-bg: #1e1e1e;
+    --card-border: #333;
+    --btn-bg: #0d6efd;
+    --btn-hover: #1a74ff;
+    --apply-bg: #2ecc71;
+    --apply-hover: #27ae60;
+  }
+
+  body {
+    background: var(--bg-color);
+    color: var(--text-color);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .dashboard-container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+  }
+
+  h2, h3 {
+    color: var(--text-color);
+  }
+
+  .logout-btn {
+    float: right;
+    background: #f44336;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+
+  .search-form input {
+    padding: 10px;
+    margin: 5px;
+    width: calc(30% - 10px);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-color);
+  }
+
+  .search-form button {
+    padding: 10px 20px;
+    background: var(--btn-bg);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .search-form button:hover {
+    background: var(--btn-hover);
+  }
+
+  .job-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+  }
+
+  .job-card:hover {
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .job-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .company-name {
+    color: var(--btn-bg);
+    font-weight: 500;
+  }
+
+  .job-location {
+    color: #888;
+    font-size: 14px;
+  }
+
+  .job-summary {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-color);
+  }
+
+  .job-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .apply-btn {
+    background: var(--apply-bg);
+    color: white;
+    padding: 6px 14px;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: 0.3s;
+  }
+
+  .apply-btn:hover {
+    background: var(--apply-hover);
+  }
+
+  .source-badge {
+    background: #eee;
+    color: #555;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 8px;
+  }
+
+  body.dark-mode .source-badge {
+    background: #333;
+    color: #bbb;
+  }
+
+  .load-more-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin: 15px 0;
+    background: var(--btn-bg);
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .load-more-btn:hover {
+    background: var(--btn-hover);
+  }
+
+  .dark-toggle {
+    float: right;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-color);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 10px;
+  }
+</style>
+
+<div class="dashboard-container">
+  <h2>
+    Welcome, {{ current_user.email }}!
+    <button class="dark-toggle" id="darkToggle">🌙</button>
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+  </h2>
+
+  <hr>
+
+  <h3>🔍 Search Jobs</h3>
+  <form class="search-form" action="{{ url_for('dashboard') }}" method="POST">
+    <input type="hidden" name="action" value="search">
+    <input type="text" name="role" placeholder="Job Role" required>
+    <input type="text" name="location" placeholder="Location" required>
+    <input type="text" name="keywords" placeholder="Keywords (comma separated)">
+    <button type="submit">Search</button>
+  </form>
+
+  {% if jobs and jobs|length > 0 %}
+  <hr>
+  <h3>💼 Job Results</h3>
+
+  <div id="job-list">
+    {% for j in jobs %}
+    <div class="job-card" style="{% if loop.index > 5 %}display:none;{% endif %}">
+      <div class="job-header">
+        <div>
+          <div class="job-title">{{ j.Title or j.title }}</div>
+          <div class="company-name">{{ j.Company or j.company }}</div>
+          <div class="job-location">{{ j.Location or j.location }}</div>
+        </div>
+        <span class="source-badge">{{ j.Source or "Job Portal" }}</span>
+      </div>
+      <div class="job-summary">
+        {{ j.Summary or j.summary or "No description available." }}
+      </div>
+      <div class="job-footer">
+        <a href="{{ j.Link or j.url }}" target="_blank" class="apply-btn">Apply Now</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if jobs|length > 5 %}
+  <button id="load-more" class="load-more-btn">Load More</button>
+  {% endif %}
+  {% endif %}
+
+  <hr>
+
+  <h3>📧 Email Preferences</h3>
+  <form action="{{ url_for('dashboard') }}" method="POST">
+    <input type="hidden" name="action" value="prefs">
+    <label>
+      <input type="checkbox" name="email_opt_in" {% if email_opt_in %}checked{% endif %}>
+      Send me daily job updates (9:00 AM)
+    </label>
+    <div style="margin-top:8px">
+      <input name="pref_role" placeholder="Preferred Role" value="{{ pref_role }}">
+      <input name="pref_location" placeholder="Preferred Location" value="{{ pref_location }}">
+      <input name="pref_keywords" placeholder="Preferred Keywords" value="{{ pref_keywords }}">
+    </div>
+    <button type="submit">Save Preferences</button>
+    {% if last_emailed %}
+    <p><small>Last emailed: {{ last_emailed.strftime('%Y-%m-%d %H:%M') }}</small></p>
+    {% endif %}
+  </form>
+
+  <hr>
+
+  <h3>🕓 Recent Searches</h3>
+  {% if history %}
+  <ul>
+    {% for s in history %}
+    <li>
+      {{ s.role }} in {{ s.location }} — {{ s.keywords }}
+      <small>({{ s.searched_at.strftime('%Y-%m-%d %H:%M') }})</small>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No search history yet.</p>
+  {% endif %}
+</div>
+
+<script>
+  // Load More Button
+  const loadMoreBtn = document.getElementById("load-more");
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener("click", () => {
+      const hiddenJobs = document.querySelectorAll(".job-card[style*='display:none']");
+      for (let i = 0; i < 5 && i < hiddenJobs.length; i++) {
+        hiddenJobs[i].style.display = "block";
+      }
+      if (hiddenJobs.length <= 5) loadMoreBtn.style.display = "none";
+    });
+  }
+
+  // Dark Mode Toggle
+  const toggleBtn = document.getElementById("darkToggle");
+  const body = document.body;
+  const darkMode = localStorage.getItem("darkMode");
+
+  if (darkMode === "enabled") {
+    body.classList.add("dark-mode");
+    toggleBtn.textContent = "☀️";
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    body.classList.toggle("dark-mode");
+    const isDark = body.classList.contains("dark-mode");
+    toggleBtn.textContent = isDark ? "☀️" : "🌙";
+    localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+  });
+</script>
+
+{% endblock %}
